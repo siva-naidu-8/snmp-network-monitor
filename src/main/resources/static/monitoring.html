@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitoring - SNMP Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item active">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item">⚠️ Alert Center</a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Real-Time Device SNMP Monitoring</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>SNMP Polling Active (30s)</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <!-- Device Selector Card -->
+                <div class="card" style="padding: 1.25rem 1.5rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <label for="deviceSelect" style="font-weight: 600; color: var(--text-secondary);">Target Device:</label>
+                            <select id="deviceSelect" class="form-select" style="min-width: 300px;" onchange="onDeviceSelect()">
+                                <option value="">Loading devices...</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="pollNowBtn" onclick="triggerManualPoll()">
+                            🔄 Poll Device Now
+                        </button>
+                    </div>
+                </div>
+
+                <div id="monitoringAlert" class="alert"></div>
+
+                <!-- Device Info Summary -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">🏷️</div>
+                        <div class="stat-info">
+                            <h3>System Name</h3>
+                            <div class="stat-value" id="sysNameVal" style="font-size: 1.1rem;">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon emerald">⏱️</div>
+                        <div class="stat-info">
+                            <h3>System Uptime</h3>
+                            <div class="stat-value" id="sysUptimeVal" style="font-size: 1.1rem;">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon cyan">📍</div>
+                        <div class="stat-info">
+                            <h3>System Location</h3>
+                            <div class="stat-value" id="sysLocationVal" style="font-size: 1.1rem;">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon amber">⚡</div>
+                        <div class="stat-info">
+                            <h3>Device Status</h3>
+                            <div class="stat-value" id="deviceStatusVal" style="font-size: 1.1rem;">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>System Description (OID: 1.3.6.1.2.1.1.1.0)</h2>
+                    </div>
+                    <div id="sysDescrVal" style="font-family: monospace; font-size: 0.95rem; color: var(--accent-cyan); word-break: break-all;">
+                        Select a device to view system description...
+                    </div>
+                </div>
+
+                <!-- Live Performance Metrics -->
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>CPU Utilization</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monCpuChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Memory Utilization</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monMemoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed History Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Recent SNMP Poll Results</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('pollHistoryTable', 'poll_results.csv')">📥 Export CSV</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="pollHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>OID</th>
+                                    <th>OID Description</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pollHistoryBody">
+                                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No poll data loaded...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/monitoring.js"></script>
+</body>
+</html>

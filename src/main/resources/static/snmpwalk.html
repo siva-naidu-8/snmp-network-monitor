@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNMP Walk - Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item active">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item">⚠️ Alert Center</a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>SNMP MIB Subtree Walk Tool</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>GET-NEXT MIB Traversal</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <!-- Parameters Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>SNMP Walk Parameters</h2>
+                    </div>
+
+                    <form id="walkForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="walkDeviceSelect">Target Device</label>
+                                <select id="walkDeviceSelect" class="form-select" onchange="onWalkDeviceSelect()">
+                                    <option value="">Select Registered Device or Custom IP...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="walkIp">IP Address *</label>
+                                <input type="text" id="walkIp" class="form-input" value="127.0.0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="walkPort">SNMP Port *</label>
+                                <input type="number" id="walkPort" class="form-input" value="1161" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="walkCommunity">Community *</label>
+                                <input type="text" id="walkCommunity" class="form-input" value="public" required>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem;" class="form-group">
+                            <label for="walkOidPreset">MIB Subtree Preset</label>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="setPreset('1.3.6.1.2.1.1')">System MIB (1.3.6.1.2.1.1)</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="setPreset('1.3.6.1.2.1.2')">Interfaces MIB (1.3.6.1.2.1.2)</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="setPreset('1.3.6.1.2.1.25')">Host Resources MIB (1.3.6.1.2.1.25)</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="setPreset('1.3.6.1.2.1')">Full MIB-2 Tree (1.3.6.1.2.1)</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem;" class="form-group">
+                            <label for="walkRootOid">Root Subtree OID *</label>
+                            <input type="text" id="walkRootOid" class="form-input" value="1.3.6.1.2.1.1" placeholder="e.g. 1.3.6.1.2.1.1" required>
+                        </div>
+
+                        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary" id="walkSubmitBtn">
+                                🔍 Execute SNMP Walk
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Results Table Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>SNMP Walk Subtree Results</h2>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <input type="text" id="walkSearch" class="form-input" placeholder="🔍 Search OID or Value..." style="width: 250px;" onkeyup="filterWalkTable()">
+                            <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('walkTable', 'snmp_walk_export.csv')">📥 Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="walkTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>OID</th>
+                                    <th>Syntax / Type</th>
+                                    <th>Value</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="walkTableBody">
+                                <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Execute SNMP Walk to inspect device MIB variables.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/snmpwalk.js"></script>
+</body>
+</html>

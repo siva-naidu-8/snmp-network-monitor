@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Center - SNMP Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item active">⚠️ Alert Center <span class="nav-badge" id="unreadBadge">0</span></a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Threshold Alert Center & Rules</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>Alert Engine Operational</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <!-- Configure Rule Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Create / Configure Threshold Alert Rule</h2>
+                    </div>
+
+                    <form id="alertRuleForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ruleName">Rule Name *</label>
+                                <input type="text" id="ruleName" class="form-input" placeholder="e.g. Critical CPU Warning" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ruleMetric">Target Metric *</label>
+                                <select id="ruleMetric" class="form-select">
+                                    <option value="CPU">CPU Utilization (%)</option>
+                                    <option value="MEMORY">Memory Utilization (%)</option>
+                                    <option value="STATUS">Device Status (Offline)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ruleOperator">Condition Operator *</label>
+                                <select id="ruleOperator" class="form-select">
+                                    <option value="GREATER_THAN">Greater Than (&gt;)</option>
+                                    <option value="LESS_THAN">Less Than (&lt;)</option>
+                                    <option value="EQUALS">Equals (=)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ruleThreshold">Threshold Value (%) *</label>
+                                <input type="number" id="ruleThreshold" class="form-input" value="80" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ruleSeverity">Severity Level *</label>
+                                <select id="ruleSeverity" class="form-select">
+                                    <option value="WARNING">WARNING ⚠️</option>
+                                    <option value="CRITICAL">CRITICAL 🚨</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary">
+                                ➕ Save Alert Rule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Active Rules List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Configured Threshold Rules</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="rulesTable">
+                            <thead>
+                                <tr>
+                                    <th>Rule Name</th>
+                                    <th>Metric</th>
+                                    <th>Condition</th>
+                                    <th>Threshold</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rulesTableBody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading alert rules...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Triggered Alerts Log Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Triggered Alert History</h2>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('alertLogsTable', 'triggered_alerts.csv')">📥 Export CSV</button>
+                            <button class="btn btn-danger btn-sm" onclick="clearAlertLogs()">🗑️ Clear Alert Logs</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="alertLogsTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Severity</th>
+                                    <th>Device Name</th>
+                                    <th>Rule Triggered</th>
+                                    <th>Metric Value</th>
+                                    <th>Message</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertLogsTableBody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading alert history...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/alerts.js"></script>
+</body>
+</html>

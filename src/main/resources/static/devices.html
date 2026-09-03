@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Management - SNMP Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item active">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item">⚠️ Alert Center</a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>SNMP Device Management</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>SNMP Trap Listener Active</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <!-- Add Device Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Add New SNMP Device</h2>
+                    </div>
+
+                    <div id="alertBox" class="alert"></div>
+
+                    <form id="addDeviceForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="deviceName">Device Name *</label>
+                                <input type="text" id="deviceName" class="form-input" placeholder="e.g. Local SNMP Simulator" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ipAddress">IP Address *</label>
+                                <input type="text" id="ipAddress" class="form-input" placeholder="e.g. 127.0.0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="port">SNMP Port *</label>
+                                <input type="number" id="port" class="form-input" value="1161" placeholder="161 or 1161" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="community">Community String *</label>
+                                <input type="text" id="community" class="form-input" value="public" placeholder="public" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="snmpVersion">SNMP Version *</label>
+                                <select id="snmpVersion" class="form-select">
+                                    <option value="v2c" selected>SNMP v2c</option>
+                                    <option value="v1">SNMP v1</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary" id="saveDeviceBtn">
+                                ➕ Register Device
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Devices List Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Registered Monitored Devices</h2>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('devicesTable', 'monitored_devices.csv')">📥 Export CSV</button>
+                            <button class="btn btn-secondary btn-sm" onclick="loadDevices()">🔄 Refresh List</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="devicesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Device Name</th>
+                                    <th>IP Address</th>
+                                    <th>Port</th>
+                                    <th>Community</th>
+                                    <th>Version</th>
+                                    <th>Status</th>
+                                    <th>Last Checked</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="devicesTableBody">
+                                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading devices...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/devices.js"></script>
+</body>
+</html>

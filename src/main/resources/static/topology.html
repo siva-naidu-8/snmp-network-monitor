@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Topology - SNMP Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item active">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item">⚠️ Alert Center</a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Interactive Network Topology Map</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>Live Visual Node Graph</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <div class="card" style="padding: 1rem 1.5rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span style="font-weight: 600; color: var(--text-secondary);">Legend:</span>
+                            <span class="badge badge-online">🟢 Online Node</span>
+                            <span class="badge badge-offline">🔴 Offline Node</span>
+                            <span class="badge badge-warning">🌐 Gateway / Switch</span>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="loadTopology()">🔄 Refresh Map</button>
+                            <button class="btn btn-primary btn-sm" onclick="pollAllTopology()">⚡ Poll All Nodes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Card -->
+                <div class="card" style="padding: 0; position: relative;">
+                    <div class="topology-container">
+                        <canvas id="topologyCanvas"></canvas>
+
+                        <!-- Device Quick Details Drawer -->
+                        <div class="device-drawer" id="deviceDrawer">
+                            <div class="device-drawer-header">
+                                <h3 id="drawerName">Device Name</h3>
+                                <button class="device-drawer-close" onclick="closeDrawer()">&times;</button>
+                            </div>
+                            <div style="font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-secondary);">
+                                <div><strong>IP Address:</strong> <span id="drawerIp" style="color: var(--accent-cyan);"></span></div>
+                                <div><strong>Port / Community:</strong> <span id="drawerPort"></span></div>
+                                <div><strong>Status:</strong> <span id="drawerStatus"></span></div>
+                                <div><strong>Last Checked:</strong> <span id="drawerChecked"></span></div>
+                            </div>
+                            <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                                <button class="btn btn-primary btn-sm" style="flex: 1;" id="drawerPollBtn">🔄 Poll Now</button>
+                                <a href="/monitoring.html" class="btn btn-secondary btn-sm">📈 View Live</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/topology.js"></script>
+</body>
+</html>

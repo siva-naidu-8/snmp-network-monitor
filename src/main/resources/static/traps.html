@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNMP Trap Viewer - Network Monitor</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/toast.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">SNMP</div>
+                <div class="logo-text">
+                    <h2>NetMonitor</h2>
+                    <span>Network Systems</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index.html" class="nav-item">📊 Dashboard</a>
+                <a href="/topology.html" class="nav-item">🗺️ Network Topology</a>
+                <a href="/devices.html" class="nav-item">🖥️ Device Management</a>
+                <a href="/monitoring.html" class="nav-item">📈 Live Monitoring</a>
+                <a href="/snmpwalk.html" class="nav-item">🔍 SNMP Walk</a>
+                <a href="/traps.html" class="nav-item active">🔔 Trap Viewer</a>
+                <a href="/alerts.html" class="nav-item">⚠️ Alert Center</a>
+                <a href="/discovery.html" class="nav-item">🌐 Auto-Discovery</a>
+            </nav>
+            <div class="sidebar-footer">
+                Computer Networks Mini-Project<br>SNMP v2c Monitoring System
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Asynchronous SNMP Trap Logs</h1>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot"></div>
+                        <span>UDP Port 1162 Listening</span>
+                    </div>
+                    <div class="live-clock" id="liveClock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Received Trap Notifications</h2>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('trapsTable', 'snmp_traps.csv')">📥 Export CSV</button>
+                            <button class="btn btn-secondary btn-sm" onclick="loadTraps()">🔄 Refresh</button>
+                            <button class="btn btn-danger btn-sm" onclick="clearTraps()">🗑️ Clear Logs</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                        <input type="text" id="trapSearchInput" class="form-input" placeholder="🔍 Search traps by IP, OID or Message..." onkeyup="filterTraps()" style="flex: 1;">
+                    </div>
+
+                    <div id="trapAlert" class="alert"></div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table" id="trapsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Source IP</th>
+                                    <th>Trap OID</th>
+                                    <th>Variable Bindings / Message</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trapsTableBody">
+                                <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading trap logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/traps.js"></script>
+</body>
+</html>

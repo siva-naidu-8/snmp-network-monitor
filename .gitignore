@@ -1,0 +1,22 @@
+# Build output
+target/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Environment & Logs
+*.log
+application-dev.properties
+application-prod.properties
+
+# OS files
+.DS_Store
+Thumbs.db
